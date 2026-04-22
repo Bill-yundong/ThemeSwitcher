@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThemeSwitcher - 系统偏好感知皮肤切换插件</title>
+  <link rel="stylesheet" href="theme-switcher.css">
+  <style>
+    /* 页面特定样式 */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: var(--accent-color);
+    }
+    
+    .header p {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+    }
+    
+    .demo-section {
+      margin-bottom: 60px;
+    }
+    
+    .demo-section h2 {
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border-color);
+    }
+    
+    .theme-controls {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+    }
+    
+    .color-swatch {
+      padding: 30px 15px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      transition: transform 0.3s ease;
+    }
+    
+    .color-swatch:hover {
+      transform: translateY(-5px);
+    }
+    
+    .color-swatch.primary {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      border: 2px solid var(--border-color);
+    }
+    
+    .color-swatch.secondary {
+      background-color: var(--bg-secondary);
+      color: var(--text-color);
+      border: 2px solid var(--border-color);
+    }
+    
+    .color-swatch.accent {
+      background-color: var(--accent-color);
+      color: white;
+    }
+    
+    .color-swatch.text {
+      background-color: var(--text-color);
+      color: var(--bg-color);
+    }
+    
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    
+    .card-title {
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+      color: var(--accent-color);
+    }
+    
+    .card-description {
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    
+    .card-footer {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 10px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--bg-secondary);
+      color: var(--text-color);
+      font-size: 16px;
+      transition: border-color var(--theme-transition-duration) var(--theme-transition-timing),
+                  box-shadow var(--theme-transition-duration) var(--theme-transition-timing);
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+    
+    .status-light {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    
+    .status-dark {
+      background-color: #cce5ff;
+      color: #004085;
+    }
+    
+    .status-system {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+    
+    .current-theme-display {
+      text-align: center;
+      padding: 20px;
+      margin-bottom: 30px;
+      background-color: var(--bg-secondary);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .current-theme-display span {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--accent-color);
+    }
+    
+    /* 确保长页面滚动时背景无缝 */
+    body {
+      min-height: 150vh;
+    }
+  </style>
+</head>
+<body>
+  <!-- 主题切换按钮 -->
+  <button class="theme-toggle" data-theme-toggle title="切换主题">
+    <svg id="theme-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>
+    </svg>
+  </button>
+
+  <div class="container">
+    <header class="header">
+      <h1>ThemeSwitcher</h1>
+      <p>基于系统偏好感知的皮肤切换插件</p>
+    </header>
+
+    <!-- 当前主题显示 -->
+    <div class="current-theme-display">
+      当前主题模式：<span id="current-theme-mode">系统跟随</span>
+      <span id="theme-badge" class="status-badge status-system">System</span>
+    </div>
+
+    <!-- 主题控制按钮 -->
+    <div class="theme-controls">
+      <button class="button" data-theme-set="light">
+        ☀️ 浅色主题
+      </button>
+      <button class="button" data-theme-set="dark">
+        🌙 深色主题
+      </button>
+      <button class="button button-secondary" data-theme-set="system">
+        💻 跟随系统
+      </button>
+      <button class="button button-secondary" data-theme-toggle>
+        🔄 循环切换
+      </button>
+    </div>
+
+    <!-- 颜色变量展示 -->
+    <section class="demo-section">
+      <h2>🎨 全局色彩变量</h2>
+      <div class="color-grid">
+        <div class="color-swatch primary">
+          --bg-color<br>
+          <small>主背景色</small>
+        </div>
+        <div class="color-swatch secondary">
+          --bg-secondary<br>
+          <small>次背景色</small>
+        </div>
+        <div class="color-swatch accent">
+          --accent-color<br>
+          <small>强调色</small>
+        </div>
+        <div class="color-swatch text">
+          --text-color<br>
+          <small>文字颜色</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- 卡片组件展示 -->
+    <section class="demo-section">
+      <h2>🃏 卡片组件</h2>
+      <div class="card-grid">
+        <div class="card">
+          <h3 class="card-title">智能主题感知</h3>
+          <p class="card-description">自动检测系统主题偏好设置，实现无缝的主题切换体验。支持浅色、深色和系统跟随三种模式。</p>
+          <div class="card-footer">
+            <button class="button">了解更多</button>
+            <button class="button button-secondary">文档</button>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h3 class="card-title">平滑过渡动画</h3>
+          <p class="card-description">所有色彩相关属性都应用了平滑过渡效果，让主题切换更加自然流畅，提升用户体验。</p>
+          <div class="card-footer">
+            <button class="button">配置选项</button>
+            <button class="button button-secondary">自定义</button>
+          </div>
+        </div>
+        
+        <div class="card">
+          <h3 class="card-title">变量化管理</h3>
+          <p class="card-description">通过CSS变量统一管理全局色彩，便于维护和扩展。只需修改变量值即可实现全局主题更新。</p>
+          <div class="card-footer">
+            <button class="button">变量列表</button>
+            <button class="button button-secondary">自定义主题</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 表单组件展示 -->
+    <section class="demo-section">
+      <h2>📝 表单组件</h2>
+      <div class="card">
+        <div class="form-group">
+          <label for="username">用户名</label>
+          <input type="text" id="username" class="form-control" placeholder="请输入用户名">
+        </div>
+        
+        <div class="form-group">
+          <label for="email">邮箱地址</label>
+          <input type="email" id="email" class="form-control" placeholder="请输入邮箱地址">
+        </div>
+        
+        <div class="form-group">
+          <label for="message">留言内容</label>
+          <textarea id="message" class="form-control" rows="4" placeholder="请输入留言内容"></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 15px;">
+          <button class="button">提交表单</button>
+          <button class="button button-secondary">重置</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 功能说明 -->
+    <section class="demo-section">
+      <h2>✨ 功能特性</h2>
+      <div class="card">
+        <h3 class="card-title">系统偏好感知</h3>
+        <p class="card-description">
+          使用 <code>prefers-color-scheme</code> 媒体查询自动检测系统主题设置。当用户更改系统主题时，页面会自动响应更新。
+        </p>
+        
+        <h3 class="card-title" style="margin-top: 20px;">本地存储</h3>
+        <p class="card-description">
+          用户的主题偏好会自动保存到 <code>localStorage</code> 中，下次访问时会自动恢复之前的设置。
+        </p>
+        
+        <h3 class="card-title" style="margin-top: 20px;">全屏无缝覆盖</h3>
+        <p class="card-description">
+          背景色应用于 <code>html</code>、<code>body</code> 和根容器元素，确保在滚动和各种布局下都能实现无缝的背景覆盖。
+        </p>
+        
+        <h3 class="card-title" style="margin-top: 20px;">事件系统</h3>
+        <p class="card-description">
+          支持自定义事件和回调函数，可以在主题切换时执行自定义逻辑。监听 <code>theme-change</code> 事件或使用 <code>onChange</code> 配置选项。
+        </p>
+      </div>
+    </section>
+
+    <!-- 使用说明 -->
+    <section class="demo-section">
+      <h2>📖 使用方法</h2>
+      <div class="card">
+        <h3 class="card-title">基础用法</h3>
+        <pre style="background-color: var(--bg-secondary); padding: 20px; border-radius: 8px; overflow-x: auto; margin-top: 15px; white-space: pre-wrap;">
+<code style="color: var(--text-color);">
+// 引入CSS和JS文件
+&lt;link rel="stylesheet" href="theme-switcher.css"&gt;
+&lt;script src="theme-switcher.js"&gt;&lt;/script&gt;
+
+// 添加主题切换按钮
+&lt;button data-theme-toggle&gt;切换主题&lt;/button&gt;
+
+// 或指定具体主题
+&lt;button data-theme-set="light"&gt;浅色&lt;/button&gt;
+&lt;button data-theme-set="dark"&gt;深色&lt;/button&gt;
+&lt;button data-theme-set="system"&gt;系统&lt;/button&gt;
+
+// JavaScript API
+const themeSwitcher = new ThemeSwitcher({
+  defaultTheme: 'system',
+  storageKey: 'my-theme',
+  onChange: ({ theme, effectiveTheme }) => {
+    console.log('主题变化:', theme, effectiveTheme);
+  }
+});
+
+themeSwitcher.setTheme('dark');
+themeSwitcher.toggleTheme();
+themeSwitcher.getTheme(); // 'dark'
+</code>
+        </pre>
+      </div>
+    </section>
+  </div>
+
+  <script src="theme-switcher.js"></script>
+  <script>
+    // 监听主题变化事件，更新UI显示
+    window.addEventListener('theme-change', function(e) {
+      const { theme, effectiveTheme } = e.detail;
+      updateThemeDisplay(theme, effectiveTheme);
+      updateThemeIcon(theme, effectiveTheme);
+    });
+
+    // 初始化显示
+    function initDisplay() {
+      const theme = window.themeSwitcher.getTheme();
+      const effectiveTheme = window.themeSwitcher.getEffectiveTheme();
+      updateThemeDisplay(theme, effectiveTheme);
+      updateThemeIcon(theme, effectiveTheme);
+    }
+
+    // 更新主题显示文本
+    function updateThemeDisplay(theme, effectiveTheme) {
+      const modeElement = document.getElementById('current-theme-mode');
+      const badgeElement = document.getElementById('theme-badge');
+      
+      // 更新模式文本
+      let modeText = '';
+      switch(theme) {
+        case 'light':
+          modeText = '浅色模式';
+          break;
+        case 'dark':
+          modeText = '深色模式';
+          break;
+        case 'system':
+          modeText = `系统跟随 (${effectiveTheme === 'dark' ? '深色' : '浅色'})`;
+          break;
+      }
+      modeElement.textContent = modeText;
+      
+      // 更新徽章样式和文本
+      badgeElement.className = 'status-badge';
+      switch(theme) {
+        case 'light':
+          badgeElement.classList.add('status-light');
+          badgeElement.textContent = 'Light';
+          break;
+        case 'dark':
+          badgeElement.classList.add('status-dark');
+          badgeElement.textContent = 'Dark';
+          break;
+        case 'system':
+          badgeElement.classList.add('status-system');
+          badgeElement.textContent = 'System';
+          break;
+      }
+    }
+
+    // 更新主题图标
+    function updateThemeIcon(theme, effectiveTheme) {
+      const iconElement = document.getElementById('theme-icon');
+      const actualTheme = theme === 'system' ? effectiveTheme : theme;
+      
+      if (actualTheme === 'dark') {
+        // 太阳图标 (深色模式下显示太阳，表示切换到浅色)
+        iconElement.innerHTML = '<path d="M12 17.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11zm0 1.5a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm0-14a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 12 5zm0 13a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 12 18zM4.22 4.22a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 0 1-1.06 1.06L4.22 5.28a.75.75 0 0 1 0-1.06zm13.44 13.44a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 0 1-1.06 1.06l-1.06-1.06a.75.75 0 0 1 0-1.06zM5 12a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 5 12zm13 0a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 18 12zM6.34 17.66a.75.75 0 0 1 0-1.06l1.06-1.06a.75.75 0 1 1 1.06 1.06l-1.06 1.06a.75.75 0 0 1-1.06 0zm11.32-11.32a.75.75 0 0 1 0-1.06l1.06-1.06a.75.75 0 1 1 1.06 1.06l-1.06 1.06a.75.75 0 0 1-1.06 0z"/>';
+      } else {
+        // 月亮图标 (浅色模式下显示月亮，表示切换到深色)
+        iconElement.innerHTML = '<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>';
+      }
+    }
+
+    // 页面加载完成后初始化显示
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initDisplay);
+    } else {
+      initDisplay();
+    }
+  </script>
+</body>
+</html>
